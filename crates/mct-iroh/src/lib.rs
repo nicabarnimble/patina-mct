@@ -53,11 +53,11 @@ pub fn version() -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::endpoint::{mct_alpn_bytes, mct_alpns};
+    use crate::endpoint::{endpoint_builder, mct_alpn_bytes, mct_alpns};
     use crate::observation::local_denied_peer_adapter_observations;
     use crate::serve::endpoint_addr_from_ticket;
     use crate::test_support::{run_local_iroh_echo_roundtrip, run_unknown_peer_denial_roundtrip};
-    use iroh::{Endpoint, RelayMode, endpoint::presets};
+    use iroh::RelayMode;
     use mct_kernel::*;
     use std::{
         sync::{
@@ -412,8 +412,7 @@ mod tests {
     async fn serve_next_times_out_when_peer_never_sends_data() {
         let mut server = MotherIrohEndpoint::bind_local_mct().await.unwrap();
         let server_ticket = server.ticket();
-        let raw_client = Endpoint::builder(presets::N0)
-            .relay_mode(RelayMode::Disabled)
+        let raw_client = endpoint_builder(RelayMode::Disabled)
             .alpns(mct_alpn_bytes())
             .bind()
             .await
@@ -454,8 +453,7 @@ mod tests {
     async fn call_frame_budget_refuses_oversized_request() {
         let mut server = MotherIrohEndpoint::bind_local_mct().await.unwrap();
         let server_ticket = server.ticket();
-        let raw_client = Endpoint::builder(presets::N0)
-            .relay_mode(RelayMode::Disabled)
+        let raw_client = endpoint_builder(RelayMode::Disabled)
             .alpns(mct_alpn_bytes())
             .bind()
             .await
@@ -503,8 +501,7 @@ mod tests {
     #[tokio::test]
     async fn send_hello_times_out_when_peer_never_replies() {
         let mut client = MotherIrohEndpoint::bind_local_mct().await.unwrap();
-        let raw_server = Endpoint::builder(presets::N0)
-            .relay_mode(RelayMode::Disabled)
+        let raw_server = endpoint_builder(RelayMode::Disabled)
             .alpns(mct_alpn_bytes())
             .bind()
             .await
@@ -644,8 +641,7 @@ mod tests {
         ticket: &MotherIrohEndpointTicket,
         bytes: &[u8],
     ) -> MotherIrohEndpointResult<Vec<u8>> {
-        let endpoint = Endpoint::builder(presets::N0)
-            .relay_mode(RelayMode::Disabled)
+        let endpoint = endpoint_builder(RelayMode::Disabled)
             .alpns(mct_alpn_bytes())
             .bind()
             .await
@@ -1225,8 +1221,7 @@ mod tests {
                 )
                 .await
         });
-        let raw_client = Endpoint::builder(presets::N0)
-            .relay_mode(RelayMode::Disabled)
+        let raw_client = endpoint_builder(RelayMode::Disabled)
             .alpns(mct_alpn_bytes())
             .bind()
             .await

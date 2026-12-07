@@ -1,6 +1,6 @@
-use crate::endpoint::mct_alpn_bytes;
+use crate::endpoint::{endpoint_builder, mct_alpn_bytes};
 use anyhow::{Context, Result, anyhow};
-use iroh::{Endpoint, RelayMode, endpoint::presets};
+use iroh::{Endpoint, RelayMode};
 use mct_kernel::*;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -27,16 +27,14 @@ struct LocalProtocolState {
 ///
 /// This is intentionally a tiny adapter proof, not the production daemon protocol loop.
 pub(crate) async fn run_local_iroh_echo_roundtrip() -> Result<LocalIrohEchoReport> {
-    let server = Endpoint::builder(presets::N0)
-        .relay_mode(RelayMode::Disabled)
+    let server = endpoint_builder(RelayMode::Disabled)
         .alpns(mct_alpn_bytes())
         .bind()
         .await
         .context("bind server Iroh endpoint")?;
     let server_addr = server.addr();
 
-    let client = Endpoint::builder(presets::N0)
-        .relay_mode(RelayMode::Disabled)
+    let client = endpoint_builder(RelayMode::Disabled)
         .alpns(mct_alpn_bytes())
         .bind()
         .await
@@ -85,16 +83,14 @@ pub(crate) async fn run_local_iroh_echo_roundtrip() -> Result<LocalIrohEchoRepor
 /// Run a local Iroh roundtrip where transport connectivity succeeds but MCT
 /// authority denies the peer because no active `MctPeerBinding` exists.
 pub(crate) async fn run_unknown_peer_denial_roundtrip() -> Result<LocalIrohDeniedPeerReport> {
-    let server = Endpoint::builder(presets::N0)
-        .relay_mode(RelayMode::Disabled)
+    let server = endpoint_builder(RelayMode::Disabled)
         .alpns(mct_alpn_bytes())
         .bind()
         .await
         .context("bind server Iroh endpoint")?;
     let server_addr = server.addr();
 
-    let client = Endpoint::builder(presets::N0)
-        .relay_mode(RelayMode::Disabled)
+    let client = endpoint_builder(RelayMode::Disabled)
         .alpns(mct_alpn_bytes())
         .bind()
         .await
