@@ -1,6 +1,6 @@
 use crate::identity::secret_key_from_hex;
 use iroh::{
-    Endpoint, RelayMode,
+    Endpoint, RelayMode, RelayProtocolVersion,
     endpoint::{BindError, presets},
 };
 use mct_kernel::{EndpointIdText, MCT_CALL_ALPN, MCT_HELLO_ALPN, MctKernelError};
@@ -250,8 +250,7 @@ impl MotherIrohEndpoint {
 
         let accepted_alpns = config.accepted_alpns;
         let relay_mode = config.relay_mode;
-        let mut builder = Endpoint::builder(presets::N0)
-            .relay_mode(relay_mode.into_iroh())
+        let mut builder = endpoint_builder(relay_mode.into_iroh())
             .alpns(alpn_bytes(&accepted_alpns))
             // One MCT request/response per connection, no unidirectional protocol.
             .transport_config(
@@ -393,4 +392,76 @@ pub(crate) fn mct_alpn_bytes() -> Vec<Vec<u8>> {
 
 pub(crate) fn alpn_bytes(alpns: &[String]) -> Vec<Vec<u8>> {
     alpns.iter().map(|alpn| alpn.as_bytes().to_vec()).collect()
+}
+
+fn endpoint_builder(relay_mode: RelayMode) -> iroh::endpoint::Builder {
+    Endpoint::builder(presets::N0)
+        .relay_mode(relay_mode)
+        .min_relay_protocol_version(RelayProtocolVersion::V3)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use iroh::{
+        EndpointAddr, RelayConfig, SecretKey,
+        endpoint::{NetReportConfig, PortmapperConfig},
+    };
+    use std::{net::Ipv4Addr, time::Duration};
+    use tokio::{
+        io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
+        net::TcpListener,
+        time::timeout,
+    };
+
+    #[tokio::test]
+    async fn endpoint_only_offers_v3_to_relay() -> anyhow::Result<()> {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
+        let relay_url: iroh::RelayUrl = format!("http://{}", listener.local_addr()?).parse()?;
+        let target =
+            EndpointAddr::new(SecretKey::generate().public()).with_relay_url(relay_url.clone());
+        let relay_mode = RelayMode::Custom(RelayConfig::new(relay_url, None).into());
+        let endpoint = endpoint_builder(relay_mode)
+            .clear_address_lookup()
+            .portmapper_config(PortmapperConfig::Disabled)
+            .net_report_config(NetReportConfig::minimal())
+            .bind()
+            .await?;
+        let legacy_relay = async {
+            let (stream, _) = listener.accept().await?;
+            let mut request = BufReader::new(stream).lines();
+            let mut offered = None;
+            while let Some(line) = request.next_line().await? {
+                if line.is_empty() {
+                    break;
+                }
+                if let Some((name, value)) = line.split_once(':')
+                    && name.eq_ignore_ascii_case("Sec-WebSocket-Protocol")
+                {
+                    offered = Some(value.trim().to_owned());
+                }
+            }
+            anyhow::ensure!(
+                offered.as_deref() == Some(RelayProtocolVersion::V3.to_str()),
+                "expected only relay v3, got {offered:?}"
+            );
+            request
+                .get_mut()
+                .get_mut()
+                .write_all(b"HTTP/1.1 426 Upgrade Required\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                .await?;
+            Ok::<_, anyhow::Error>(())
+        };
+        let offer = timeout(Duration::from_secs(5), async {
+            tokio::select! {
+                result = legacy_relay => result,
+                result = endpoint.connect(target, MCT_HELLO_ALPN.as_bytes()) => {
+                    anyhow::bail!("expected the relay to see a protocol offer, connect returned {result:?}");
+                }
+            }
+        }).await;
+        endpoint.close().await;
+        offer??;
+        Ok(())
+    }
 }
