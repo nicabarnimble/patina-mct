@@ -91,7 +91,7 @@ fn hard_budget_exact_eof_overflow_and_growth_are_not_truncated_success() {
 #[test]
 fn tar_extension_streams_fail_inside_the_decompressed_budget() {
     const CAP: u64 = 4096;
-    for kind in [b'L', b'K', b'x', b'g'] {
+    for &kind in b"LKxg" {
         // Small compressed fixtures, 64 KiB of extension data. The following
         // ordinary entry makes the unguarded iterator consume all metadata.
         let mut rest = header(b'0', 0).as_bytes().to_vec();
@@ -150,7 +150,7 @@ fn tar_extension_streams_fail_inside_the_decompressed_budget() {
 
 #[test]
 fn oversized_declared_metadata_is_rejected_before_reading_extension_bodies() {
-    for kind in [b'L', b'K', b'x', b'g'] {
+    for &kind in b"LKxg" {
         // No body at all: the raw preflight must report the size violation,
         // not enter the cooked iterator's allocation/read and report EOF.
         let compressed = gzip(header(kind, 1024 * 1024 * 1024).as_bytes());

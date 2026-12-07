@@ -23,7 +23,7 @@ nix build .#mother
 nix run .#mother-install-smoke
 ```
 
-Builds use Rust 1.96.0, the committed Cargo lock and pinned Nix inputs. The Cargo
+Builds use Rust 1.97.0, the committed Cargo lock and pinned Nix inputs. The Cargo
 Git dependency has an explicit fixed-output hash. Two Cargo build jobs bound
 parallel compilation on the initial four-gigabyte builder; this is not a claim
 that the build fits one gigabyte. Pi 3 nodes should consume a separately

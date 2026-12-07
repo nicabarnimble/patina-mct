@@ -15,6 +15,11 @@ ignore = [
     # revisit-by: 2027-04-14
     # revisit-when: libcrux-ml-dsa drops core-models/hax-lib 0.3, or hax-lib-macros drops proc-macro-error2
     "RUSTSEC-2026-0173",
+    # reason: Unmaintained notice on the Windows-only iroh > netwatch > wmi > chrono path. Iroh ignores it in n0-computer/iroh#4696.
+    # approval: Doug, 2026-12-07
+    # revisit-by: 2027-03-07
+    # revisit-when: Remove after n0-computer/net-tools#290 ships and we upgrade Iroh.
+    "RUSTSEC-2026-0543",
 ]
 informational_warnings = ["unmaintained", "unsound"]
 

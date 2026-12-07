@@ -4,7 +4,7 @@ This directory is the maintained source for verifying operator-facing patina-mct
 
 ## Baseline preconditions
 
-- Use a checkout of patina-mct with Rust 1.96.0 from `rust-toolchain.toml` and Node.js 18 or newer.
+- Use a checkout of patina-mct with Rust 1.97.0 from `rust-toolchain.toml` and Node.js 18 or newer.
 - Set `VERIFY_PATINA_MCT_ROOT` to a nonexistent absolute path with an existing parent outside the home directory, for example `/tmp/verify-patina-mct-$RUN_ID`. Let the helper create its marker. Do not pre-create or share the root.
 - Put `.cursor/skills/verify-patina-mct/scripts/verify-patina-mct.sh` on the command line by path. Do not rely on `PATH`.
 - Run `verify-patina-mct.sh doctor` after launch and require `mct-daemon 0.2.0`.

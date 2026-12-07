@@ -38,7 +38,7 @@ not a replicated authority database, Pi integration, or task continuation.
 
 ## Contract
 
-- Pin nixpkgs, Rust 1.96.0 and Cargo inputs. Build natively on ARM64 Linux.
+- Pin nixpkgs, Rust 1.97.0 and Cargo inputs. Build natively on ARM64 Linux.
 - Package the existing bounded admin-only foreground server behind systemd's
   system manager with User=pi and Group=pi. Do not route passkey authority through legacy launchd lifecycle,
   release ingestion or UID/offline administration.

@@ -41,7 +41,7 @@ class LowSecurityPolicyTests(unittest.TestCase):
         self.assertEqual(len(refs), 1)
         self.assertRegex(refs[0], r"^[0-9a-f]{40}$")
         compiler = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
-        self.assertEqual(compiler, "1.96.0")
+        self.assertEqual(compiler, "1.97.0")
         self.assertIn("toolchain: " + compiler, action)
         self.assertIn("components: rustfmt, clippy", action)
         self.assertIn('grep -q "^rustc ${pinned} "', action)
