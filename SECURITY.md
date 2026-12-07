@@ -45,6 +45,35 @@ claim of exhaustive vulnerability absence.
 | Vulnerable dependency closure and explicit audit policy | Commit `979921f`; patched dependency graph in [`Cargo.lock`](Cargo.lock), policy in [`.cargo/audit.toml`](.cargo/audit.toml), and audit invocation in [`scripts/ci-tier0.sh`](scripts/ci-tier0.sh). |
 | Raw Git stderr excluded from caller-safe and durable output | Commit `979921f`; closed failure projection and marker regression in [`toy.rs`](crates/mct-daemon/src/toy.rs). |
 
+## Iroh key exchange
+
+MCT endpoints require `X25519MLKEM768` (RFC 10024) for TLS 1.3, with no
+classical-only fallback. Mother owns the endpoint. Hosted Children use the
+Mother's transport through their existing interfaces, not their own raw Iroh
+endpoints. Ed25519 endpoint authentication and signed MCT bindings are unchanged.
+The hybrid exchange protects new sessions against harvest-now-decrypt-later
+attacks. It does not make the identity signatures post-quantum.
+
+Iroh 1.6 applies the same crypto provider to endpoint QUIC and relay HTTPS
+(including the WebSocket upgrade). A relay that only offers classical TLS,
+or only TLS 1.2, cannot complete that TLS connection. Plaintext relay URLs
+have no outer TLS; the endpoint-to-endpoint policy still applies. Iroh also
+passes this provider to its HTTPS address lookup and probe clients. The
+December 3 Iroh report identified its public relays as classical-only at that
+time. Direct transport with relays disabled remains available. Verify relay and
+discovery compatibility before deploying in relay mode; the endpoint-to-endpoint
+key exchange does not rely on the relay's TLS session.
+
+Upstream `n0-computer/noq#892` is still open for the pinned noq version. When a
+ClientHello spans two QUIC Initial packets and the server rejects it, it can omit
+`CONNECTION_CLOSE` before address validation. A hybrid offer can span two packets.
+The peer may learn of the failure from its idle timeout or application deadline,
+not a TLS alert. The loopback classical-peer refusal test verifies a prompt
+alert for that ordinary mismatch only. It does not cover the fragmented case.
+Default outbound MCT round trips retain their 30-second deadline.
+`n0-computer/noq#806` tracks first-flight sizing and pacing for large handshakes;
+its ML-DSA authentication measurements do not measure this key-exchange change.
+
 ## Dependency-audit policy
 
 GitHub CI installs exactly `cargo-audit 0.22.2`. Fmt, Clippy, tests, the

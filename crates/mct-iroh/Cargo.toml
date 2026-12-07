@@ -11,6 +11,7 @@ mct-kernel = { path = "../mct-kernel" }
 base64.workspace = true
 blake3.workspace = true
 iroh = "=1.6.0"
+rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "ring"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -19,4 +20,5 @@ tokio.workspace = true
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
 anyhow.workspace = true
+noq = { version = "1.6.0", default-features = false, features = ["rustls"] }
 tempfile.workspace = true

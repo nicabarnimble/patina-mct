@@ -4,8 +4,9 @@ use iroh::{
     endpoint::{BindError, presets},
 };
 use mct_kernel::{EndpointIdText, MCT_CALL_ALPN, MCT_HELLO_ALPN, MctKernelError};
+use rustls::crypto::{aws_lc_rs::kx_group::X25519MLKEM768, ring};
 use serde::{Deserialize, Serialize};
-use std::{error::Error as StdError, net::SocketAddr, path::PathBuf};
+use std::{error::Error as StdError, net::SocketAddr, path::PathBuf, sync::Arc};
 use thiserror::Error;
 
 pub type MotherIrohEndpointResult<T> = std::result::Result<T, MotherIrohEndpointError>;
@@ -394,11 +395,18 @@ pub(crate) fn alpn_bytes(alpns: &[String]) -> Vec<Vec<u8>> {
     alpns.iter().map(|alpn| alpn.as_bytes().to_vec()).collect()
 }
 
-fn endpoint_builder(relay_mode: RelayMode) -> iroh::endpoint::Builder {
+pub(crate) fn endpoint_builder(relay_mode: RelayMode) -> iroh::endpoint::Builder {
+    let mut provider = ring::default_provider();
+    // Replace the list so rustls cannot negotiate the hybrid group's classical component alone.
+    provider.kx_groups = vec![X25519MLKEM768];
     Endpoint::builder(presets::N0)
+        .crypto_provider(Arc::new(provider))
         .relay_mode(relay_mode)
         .min_relay_protocol_version(RelayProtocolVersion::V3)
 }
+
+#[cfg(test)]
+mod kex_tests;
 
 #[cfg(test)]
 mod tests {
