@@ -11,7 +11,7 @@ need .dockerignore
 need scripts/container-entrypoint.sh
 need scripts/container-smoke.sh
 
-contains Dockerfile 'ARG RUST_IMAGE=rust:1.96.0-bookworm@sha256:'
+contains Dockerfile 'ARG RUST_IMAGE=rust:1.97.0-bookworm@sha256:'
 contains Dockerfile 'ARG RUNTIME_IMAGE=debian:bookworm-slim@sha256:'
 contains Dockerfile 'ARG PRODUCT_VERSION'
 contains Dockerfile "FROM --platform=linux/amd64 \${RUST_IMAGE} AS build"

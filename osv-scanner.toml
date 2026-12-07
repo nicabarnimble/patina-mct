@@ -9,3 +9,8 @@ reason = "paste (unmaintained): transitive Linux netlink proc-macro; no maintain
 id = "RUSTSEC-2026-0173"
 ignoreUntil = 2027-04-14
 reason = "proc-macro-error2 (unmaintained) via libcrux-ml-dsa -> core-models -> hax-lib-macros, only under cfg(hax); never compiled in our builds, present in Cargo.lock only. Revisit when libcrux-ml-dsa drops core-models/hax-lib 0.3, or hax-lib-macros drops proc-macro-error2."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-03-07
+reason = "chrono (unmaintained notice): Windows-only iroh -> netwatch -> wmi path enables the default wmi chrono feature. Remove after n0-computer/net-tools#290 ships and we upgrade Iroh."

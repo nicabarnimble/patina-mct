@@ -1,4 +1,4 @@
-ARG RUST_IMAGE=rust:1.96.0-bookworm@sha256:5e2214abe154fe26e39f64488952e5c991eeed1d6d6da7cc8381ae83927f0cfc
+ARG RUST_IMAGE=rust:1.97.0-bookworm@sha256:8fa55b2f3ddf97471ab6a767bfa3f37e6bad0986ba823e75fea57e2a2a5c3073
 ARG RUNTIME_IMAGE=debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc
 ARG PRODUCT_VERSION
 
@@ -22,7 +22,7 @@ RUN cargo build --release --locked --offline --target x86_64-unknown-linux-gnu \
       -p mct-daemon --bin mct-daemon \
  && test "$(target/x86_64-unknown-linux-gnu/release/mct-daemon version)" = "mct-daemon ${PRODUCT_VERSION}" \
  && install -D -m 0555 target/x86_64-unknown-linux-gnu/release/mct-daemon /out/mct-daemon \
- && printf '{"source_commit":"%s","source_tree":"%s","cargo_lock_sha256":"%s","rust":"1.96.0","target":"x86_64-unknown-linux-gnu","product":"mct-daemon","version":"%s"}\n' \
+ && printf '{"source_commit":"%s","source_tree":"%s","cargo_lock_sha256":"%s","rust":"1.97.0","target":"x86_64-unknown-linux-gnu","product":"mct-daemon","version":"%s"}\n' \
       "${SOURCE_COMMIT}" "${SOURCE_TREE}" "${LOCK_SHA256}" "${PRODUCT_VERSION}" > /out/source.json
 
 FROM build AS smoke-build

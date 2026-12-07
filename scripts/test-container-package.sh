@@ -24,7 +24,7 @@ expect_refused() {
 }
 
 expect_refused unpinned-builder \
-  'rust:1.96.0-bookworm@sha256:' 'rust:1.96.0-bookworm#sha256:'
+  'rust:1.97.0-bookworm@sha256:' 'rust:1.97.0-bookworm#sha256:'
 expect_refused root-runtime 'USER 10001:10001' 'USER 0:0'
 expect_refused online-compile ' --offline --target' ' --target'
 expect_refused hardcoded-product-version '${PRODUCT_VERSION}' '0.2.0'
