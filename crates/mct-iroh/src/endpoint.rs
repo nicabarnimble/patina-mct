@@ -1,6 +1,6 @@
 use crate::identity::secret_key_from_hex;
 use iroh::{
-    Endpoint, RelayMode,
+    Endpoint, RelayMode, RelayProtocolVersion,
     endpoint::{BindError, presets},
 };
 use mct_kernel::{EndpointIdText, MCT_CALL_ALPN, MCT_HELLO_ALPN, MctKernelError};
@@ -252,6 +252,7 @@ impl MotherIrohEndpoint {
         let relay_mode = config.relay_mode;
         let mut builder = Endpoint::builder(presets::N0)
             .relay_mode(relay_mode.into_iroh())
+            .min_relay_protocol_version(RelayProtocolVersion::V3)
             .alpns(alpn_bytes(&accepted_alpns))
             // One MCT request/response per connection, no unidirectional protocol.
             .transport_config(
